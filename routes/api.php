@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\TransactionController;
 
 // 🔐 AUTH ROUTES
 Route::post('/register', [AuthController::class, 'register']);
@@ -26,4 +27,20 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/genres', [GenreController::class, 'store']);
     Route::put('/genres/{id}', [GenreController::class, 'update']);
     Route::delete('/genres/{id}', [GenreController::class, 'destroy']);
+});
+
+// 💰 TRANSACTIONS ROUTES
+Route::middleware('auth:sanctum')->group(function () {
+    // Customer routes (hanya untuk user dengan role customer)
+    Route::middleware('role:customer')->group(function () {
+        Route::post('/transactions', [TransactionController::class, 'store']);   // Create
+        Route::get('/transactions/{id}', [TransactionController::class, 'show']); // Read (own)
+        Route::put('/transactions/{id}', [TransactionController::class, 'update']); // Update
+    });
+
+    // Admin routes
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/transactions', [TransactionController::class, 'index']);    // Read All
+        Route::delete('/transactions/{id}', [TransactionController::class, 'destroy']); // Delete
+    });
 });
